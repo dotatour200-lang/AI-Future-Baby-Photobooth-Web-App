@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Where Families Begin — AI Future Baby Booth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#173A66;
+    --navy-deep:#0F2A4D;
+    --navy-soft:#3F5E8C;
+    --cream:#FBF7EF;
+    --cream-deep:#F1E9D8;
+    --gold:#B08D57;
+    --blush:#F3D9DE;
+    --ink:#1E2430;
+    --ink-soft:#5B6472;
+    --white:#FFFFFF;
+    --good:#2F7A4F;
+    --bad:#A23B3B;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--cream);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+  .stage{
+    position:relative;
+    width:100vw;height:100vh;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:28px;
+  }
+  .topbar{
+    position:absolute;top:0;left:0;right:0;
+    display:flex;align-items:center;justify-content:center;
+    gap:10px;padding:18px 0 10px;
+    color:var(--navy);
+  }
+  .topbar .heart-rule{width:120px;height:14px;opacity:.55;}
+  .topbar .word{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:500;
+    font-size:22px;letter-spacing:.2px;
+  }
+  .panel{
+    display:none;
+    width:100%;max-width:880px;
+    flex-direction:column;align-items:center;
+    gap:18px;
+  }
+  .panel.active{display:flex;}
+  h1.display{
+    font-family:'Fraunces',serif;font-weight:600;
+    color:var(--navy);font-size:clamp(28px,4vw,44px);
+    margin:0;text-align:center;line-height:1.15;
+  }
+  p.lede{
+    font-size:18px;color:var(--ink-soft);text-align:center;
+    margin:0;max-width:560px;line-height:1.6;
+  }
+  .frame{
+    position:relative;
+    width:min(72vw,640px);
+    aspect-ratio:4/3;
+    border-radius:28px;
+    background:var(--navy-deep);
+    overflow:hidden;
+    box-shadow:0 18px 40px rgba(15,42,77,.22);
+    border:6px solid var(--white);
+  }
+  .frame video, .frame img, .frame canvas{
+    width:100%;height:100%;object-fit:cover;display:block;
+  }
+  .frame video{transform:scaleX(-1);}
+  .frame .countdown{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-size:120px;color:var(--white);
+    text-shadow:0 4px 18px rgba(0,0,0,.4);
+    background:rgba(15,42,77,.15);
+  }
+  .consent{
+    display:flex;align-items:flex-start;gap:10px;
+    background:var(--white);border:1px solid var(--cream-deep);
+    border-radius:14px;padding:14px 18px;max-width:560px;
+  }
+  .consent input{margin-top:4px;width:18px;height:18px;accent-color:var(--navy);}
+  .consent label{font-size:14px;color:var(--ink-soft);line-height:1.55;}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+  button{
+    font-family:'Inter',sans-serif;font-size:17px;font-weight:600;
+    border-radius:999px;border:none;cursor:pointer;
+    padding:16px 30px;transition:transform .12s ease, opacity .2s ease;
+  }
+  button:active{transform:scale(.97);}
+  button:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-primary{background:var(--navy);color:var(--white);}
+  .btn-primary:hover:not(:disabled){background:var(--navy-soft);}
+  .btn-gold{background:var(--gold);color:var(--white);}
+  .btn-gold:hover:not(:disabled){opacity:.9;}
+  .btn-ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+  .btn-ghost:hover{background:rgba(23,58,102,.06);}
+  .shutter{
+    width:84px;height:84px;border-radius:50%;
+    background:var(--white);border:5px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .shutter::after{
+    content:"";width:62px;height:62px;border-radius:50%;background:var(--navy);
+  }
+  .loader-wrap{display:flex;flex-direction:column;align-items:center;gap:22px;}
+  .heart-pulse{
+    width:80px;height:80px;
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{transform:scale(1);opacity:.85;}
+    50%{transform:scale(1.12);opacity:1;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .heart-pulse{animation:none;}
+  }
+  .result-row{
+    display:flex;gap:20px;align-items:center;justify-content:center;
+    width:100%;flex-wrap:wrap;
+  }
+  .result-card{
+    border-radius:22px;overflow:hidden;border:6px solid var(--white);
+    box-shadow:0 14px 30px rgba(15,42,77,.18);background:var(--navy-deep);
+  }
+  .result-card img{display:block;}
+  .result-card.small{width:min(34vw,260px);}
+  .result-card.small img{width:100%;height:auto;}
+  .result-card.big{width:min(40vw,300px);}
+  .result-card.big img{width:100%;height:auto;}
+  .result-label{
+    font-size:13px;color:var(--ink-soft);text-align:center;margin-top:8px;
+    text-transform:uppercase;letter-spacing:.06em;
+  }
+  .arrow-between{font-size:30px;color:var(--gold);}
+  .disclaimer{
+    position:absolute;bottom:18px;left:0;right:0;
+    text-align:center;font-size:12px;color:var(--ink-soft);
+    padding:0 24px;
+  }
+  .error-box{
+    background:#FBEAEA;border:1px solid #E7B7B7;color:var(--bad);
+    border-radius:14px;padding:16px 20px;max-width:520px;text-align:center;
+    font-size:15px;
+  }
+  #print-area{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    #print-area, #print-area *{visibility:visible;}
+    #print-area{
+      display:flex !important;position:absolute;top:0;left:0;width:100%;
+      flex-direction:column;align-items:center;gap:16px;padding:24px;
+    }
+    #print-area img{max-width:340px;border-radius:16px;}
+    #print-area .print-row{display:flex;gap:16px;}
+    #print-area .print-caption{
+      font-family:'Fraunces',serif;font-style:italic;color:#173A66;font-size:20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="topbar">
+    <svg class="heart-rule" viewBox="0 0 120 14"><path d="M2 7 H48 M72 7 H118 M50 7 q5 -9 8 -2 q3 7 8 -2 q5 -9 8 2" fill="none" stroke="#B08D57" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span class="word">Where Families Begin</span>
+  </div>
+
+  <!-- 1. หน้าต้อนรับ -->
+  <section id="screen-welcome" class="panel active">
+    <h1 class="display">ลองดูหน้าลูกในอนาคตของคุณ</h1>
+    <p class="lede">ถ่ายภาพคู่รัก หรือภาพคุณคนเดียวก็ได้ แล้วให้ AI จินตนาการหน้าน้อง ๆ ให้ดูเป็นไอเดียสนุก ๆ ก่อนเริ่มต้นเส้นทางครอบครัวกับ Jetanin Hospital</p>
+    <div class="consent">
+      <input type="checkbox" id="consent-check">
+      <label for="consent-check">ฉันยินยอมให้ใช้ภาพถ่ายของฉันในกิจกรรมนี้ เพื่อสร้างภาพ AI สำหรับความบันเทิงในงานเท่านั้น</label>
+    </div>
+    <button class="btn-primary" id="btn-start" disabled>เริ่มถ่ายภาพ</button>
+  </section>
+
+  <!-- 2. กล้อง -->
+  <section id="screen-camera" class="panel">
+    <div class="frame" id="camera-frame">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="countdown" id="countdown" style="display:none;"></div>
+    </div>
+    <div class="shutter" id="btn-shutter" title="ถ่ายภาพ"></div>
+    <p class="lede" style="font-size:15px;">จัดให้ใบหน้าอยู่ในกรอบ แล้วแตะปุ่มกลมเพื่อถ่ายภาพ</p>
+  </section>
+
+  <!-- 3. ตรวจสอบภาพ -->
+  <section id="screen-review" class="panel">
+    <h1 class="display" style="font-size:28px;">ภาพนี้โอเคไหม?</h1>
+    <div class="frame"><img id="review-img" alt="ภาพที่ถ่าย"></div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="btn-retake">ถ่ายใหม่</button>
+      <button class="btn-primary" id="btn-confirm">ใช้ภาพนี้ ทำนายหน้าลูก</button>
+    </div>
+  </section>
+
+  <!-- 4. กำลังประมวลผล -->
+  <section id="screen-loading" class="panel">
+    <div class="loader-wrap">
+      <svg class="heart-pulse" viewBox="0 0 80 80"><path d="M40 70 C10 50 4 28 18 16 C28 7 40 14 40 24 C40 14 52 7 62 16 C76 28 70 50 40 70 Z" fill="#B08D57"/></svg>
+      <h1 class="display" style="font-size:26px;">AI กำลังจินตนาการหน้าน้อง ๆ ของคุณ…</h1>
+      <p class="lede">ใช้เวลาประมาณ 5-15 วินาที</p>
+    </div>
+  </section>
+
+  <!-- 5. ผลลัพธ์ -->
+  <section id="screen-result" class="panel">
+    <h1 class="display" style="font-size:28px;">นี่อาจเป็นน้องในอนาคตของคุณ</h1>
+    <div class="result-row">
+      <div>
+        <div class="result-card small"><img id="result-original" alt="ภาพต้นฉบับ"></div>
+        <div class="result-label">ภาพต้นฉบับ</div>
+      </div>
+      <div class="arrow-between">→</div>
+      <div>
+        <div class="result-card big"><img id="result-baby" alt="ภาพ AI ทำนายหน้าลูก"></div>
+        <div class="result-label">AI ทำนายหน้าลูก</div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-ghost" id="btn-again">ถ่ายใหม่</button>
+      <button class="btn-gold" id="btn-download">ดาวน์โหลดภาพ</button>
+      <button class="btn-primary" id="btn-print">พิมพ์ภาพนี้</button>
+    </div>
+  </section>
+
+  <!-- 6. ผิดพลาด -->
+  <section id="screen-error" class="panel">
+    <div class="error-box" id="error-text">เกิดข้อผิดพลาด</div>
+    <button class="btn-primary" id="btn-error-retry">ลองอีกครั้ง</button>
+  </section>
+
+  <p class="disclaimer">ภาพนี้สร้างขึ้นโดย AI เพื่อความบันเทิงในกิจกรรมเท่านั้น ไม่ใช่การพยากรณ์ทางการแพทย์หรือพันธุกรรมที่แม่นยำ</p>
+</div>
+
+<div id="print-area">
+  <div class="print-caption">Where Families Begin — Jetanin Hospital</div>
+  <div class="print-row">
+    <img id="print-original" alt="">
+    <img id="print-baby" alt="">
+  </div>
+</div>
+
+<script>
+(function(){
+  const screens = {};
+  document.querySelectorAll('.panel').forEach(p => screens[p.id] = p);
+  function show(id){
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[id].classList.add('active');
+  }
+
+  const consentCheck = document.getElementById('consent-check');
+  const btnStart = document.getElementById('btn-start');
+  consentCheck.addEventListener('change', () => {
+    btnStart.disabled = !consentCheck.checked;
+  });
+
+  const video = document.getElementById('video');
+  let stream = null;
+  let capturedDataUrl = null;
+  let resultBabyDataUrl = null;
+
+  async function startCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 960 }, audio:false });
+      video.srcObject = stream;
+    }catch(err){
+      showError('เปิดกล้องไม่สำเร็จ กรุณาอนุญาตการใช้กล้องในเบราว์เซอร์ แล้วลองใหม่ (' + err.message + ')');
+    }
+  }
+
+  function stopCamera(){
+    if(stream){
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+  }
+
+  btnStart.addEventListener('click', () => {
+    show('screen-camera');
+    startCamera();
+  });
+
+  function runCountdown(seconds, onDone){
+    const el = document.getElementById('countdown');
+    el.style.display = 'flex';
+    let n = seconds;
+    el.textContent = n;
+    const iv = setInterval(() => {
+      n -= 1;
+      if(n <= 0){
+        clearInterval(iv);
+        el.style.display = 'none';
+        onDone();
+      } else {
+        el.textContent = n;
+      }
+    }, 700);
+  }
+
+  function capturePhoto(){
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 1280;
+    canvas.height = video.videoHeight || 960;
+    const ctx = canvas.getContext('2d');
+    // กลับภาพให้ตรงกับที่เห็นบนพรีวิว (มิเรอร์แบบเซลฟี่)
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    capturedDataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    document.getElementById('review-img').src = capturedDataUrl;
+    stopCamera();
+    show('screen-review');
+  }
+
+  document.getElementById('btn-shutter').addEventListener('click', () => {
+    runCountdown(3, capturePhoto);
+  });
+
+  document.getElementById('btn-retake').addEventListener('click', () => {
+    show('screen-camera');
+    startCamera();
+  });
+
+  document.getElementById('btn-confirm').addEventListener('click', async () => {
+    show('screen-loading');
+    try{
+      const resp = await fetch('/api/generate', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ image: capturedDataUrl })
+      });
+      const data = await resp.json();
+      if(!resp.ok || data.error){
+        showError(data.error || 'เกิดข้อผิดพลาดไม่ทราบสาเหตุ');
+        return;
+      }
+      resultBabyDataUrl = data.image;
+      document.getElementById('result-original').src = capturedDataUrl;
+      document.getElementById('result-baby').src = resultBabyDataUrl;
+      document.getElementById('print-original').src = capturedDataUrl;
+      document.getElementById('print-baby').src = resultBabyDataUrl;
+      show('screen-result');
+    }catch(err){
+      showError('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ: ' + err.message);
+    }
+  });
+
+  document.getElementById('btn-again').addEventListener('click', () => {
+    consentCheck.checked = false;
+    btnStart.disabled = true;
+    show('screen-welcome');
+  });
+
+  document.getElementById('btn-error-retry').addEventListener('click', () => {
+    consentCheck.checked = false;
+    btnStart.disabled = true;
+    show('screen-welcome');
+  });
+
+  document.getElementById('btn-print').addEventListener('click', () => {
+    window.print();
+  });
+
+  document.getElementById('btn-download').addEventListener('click', () => {
+    const img1 = new Image();
+    const img2 = new Image();
+    let loaded = 0;
+    function tryDraw(){
+      loaded += 1;
+      if(loaded < 2) return;
+      const gap = 30, h = 600;
+      const w1 = img1.width * (h/img1.height);
+      const w2 = img2.width * (h/img2.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = w1 + w2 + gap*3;
+      canvas.height = h + 90;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FBF7EF';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(img1, gap, 70, w1, h);
+      ctx.drawImage(img2, gap*2 + w1, 70, w2, h);
+      ctx.fillStyle = '#173A66';
+      ctx.font = 'italic 28px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Where Families Begin — Jetanin Hospital', canvas.width/2, 42);
+      const link = document.createElement('a');
+      link.download = 'jetanin-future-baby.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+    img1.onload = tryDraw; img2.onload = tryDraw;
+    img1.src = capturedDataUrl; img2.src = resultBabyDataUrl;
+  });
+
+  function showError(message){
+    document.getElementById('error-text').textContent = message;
+    stopCamera();
+    show('screen-error');
+  }
+})();
+</script>
+</body>
+</html>
